@@ -1,0 +1,5 @@
+snapshot,100,bid:99:4,ask:102:3
+update,101,bid:100:2
+update,101,bid:100:2
+update,100,ask:100:8
+update,102,bid:100:0

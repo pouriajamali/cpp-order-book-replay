@@ -1,0 +1,10 @@
+snapshot,100,bid:99:4,ask:102:3
+update,101,bid:100:2
+update,101,bid:100:2
+update,103,ask:101:8
+update,104,ask:101:9
+snapshot,103,bid:98:5,ask:102:4
+snapshot,104,bid:97:4,bid:97:2
+snapshot,104,bid:98:5,ask:103:4
+update,105,bid:98:0
+update,106,bid:97:7

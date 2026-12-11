@@ -1,0 +1,8 @@
+# Replay starts before an authoritative snapshot has arrived.
+update,99,bid:100:2
+snapshot,98,bid:99:4,ask:102:3
+snapshot,100,bid:99:4,ask:102:3
+update,101,bid:100:2
+update,101,bid:100:3
+snapshot,101,bid:100:2,ask:102:3
+update,102,bid:100:-1

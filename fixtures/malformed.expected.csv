@@ -1,0 +1,2 @@
+line,sequence,result,synchronized,bid_ticks,bid_quantity,ask_ticks,ask_quantity
+1,100,snapshot,true,99,4,102,3
