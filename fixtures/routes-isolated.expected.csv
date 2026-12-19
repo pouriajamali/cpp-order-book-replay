@@ -1,0 +1,9 @@
+time,feed,eventResult,A,B,spread,globalStop
+1,A,snapshot,ACTIVE,STOP:B-unsynchronized,STOP:B-unsynchronized,STOP
+1,B,snapshot,ACTIVE,ACTIVE,ACTIVE,ACTIVE
+2,A,gap,STOP:A-unsynchronized,ACTIVE,STOP:A-unsynchronized,STOP
+3,A,stale-snapshot,STOP:A-unsynchronized,ACTIVE,STOP:A-unsynchronized,STOP
+4,A,incomplete-snapshot,STOP:A-unsynchronized,STOP:B-stale,STOP:A-unsynchronized+B-stale,STOP
+4,A,crossed-snapshot,STOP:A-unsynchronized,STOP:B-stale,STOP:A-unsynchronized+B-stale,STOP
+5,A,snapshot,ACTIVE,STOP:B-stale,STOP:B-stale,STOP
+6,B,update,ACTIVE,ACTIVE,ACTIVE,ACTIVE

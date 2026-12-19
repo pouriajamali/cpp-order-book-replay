@@ -1,0 +1,6 @@
+time,feed,eventResult,A,B,spread,globalStop
+1,A,snapshot,ACTIVE,STOP:B-unsynchronized,STOP:B-unsynchronized,STOP
+1,B,snapshot,ACTIVE,ACTIVE,ACTIVE,ACTIVE
+2,shared,gap,STOP:shared-gap,STOP:shared-gap,STOP:shared-gap,STOP
+2,shared,stale-restore,STOP:shared-gap,STOP:shared-gap,STOP:shared-gap,STOP
+3,shared,restored,ACTIVE,ACTIVE,ACTIVE,ACTIVE

@@ -1,0 +1,11 @@
+execute_process(COMMAND "${PROGRAM}" --routes "${FIXTURE}.csv"
+    RESULT_VARIABLE status OUTPUT_VARIABLE observed ERROR_VARIABLE error)
+if(NOT status EQUAL 0)
+    message(FATAL_ERROR "Route replay failed: ${error}")
+endif()
+file(READ "${FIXTURE}.expected.csv" expected)
+string(REPLACE "\r\n" "\n" expected "${expected}")
+string(REPLACE "\r\n" "\n" observed "${observed}")
+if(NOT observed STREQUAL expected)
+    message(FATAL_ERROR "Expected:\n${expected}\nObserved:\n${observed}")
+endif()

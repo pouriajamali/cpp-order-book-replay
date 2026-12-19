@@ -1,5 +1,14 @@
 # C++20 Order Book Replay
 
+<!-- portfolio-case-T3 -->
+## Two-book route recovery
+
+A + shared → A lane · B + shared → B lane · A + B + shared → spread.
+
+[Offline demo and local checks](docs/routes/README.md) · [Design decision](docs/routes/ADR.md) · [Case study](docs/routes/ARTICLE.md)
+
+Author and maintainer: [Pouria Jamali](https://github.com/pouriajamali).
+
 A single-instrument replay tool that stops emitting bid and ask quotes when an update is missing. Run a synthetic stream from a file, inspect the decision for every record, and see a complete snapshot restore the quote.
 
 **Author and maintainer** · [Pouria Jamali](https://github.com/pouriajamali) · [MIT License](LICENSE)

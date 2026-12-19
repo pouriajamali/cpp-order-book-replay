@@ -1,0 +1,9 @@
+# logical-time,feed,event,sequence,levels
+1,A,snapshot,10,bid:100:2,ask:102:3
+1,B,snapshot,20,bid:200:2,ask:202:3
+2,A,update,12,bid:101:2
+3,A,snapshot,11,bid:100:2,ask:102:3
+4,A,snapshot,12,bid:100:2
+4,A,snapshot,12,bid:103:2,ask:102:3
+5,A,snapshot,12,bid:100:2,ask:102:3
+6,B,update,21,bid:201:2

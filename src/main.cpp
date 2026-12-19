@@ -200,23 +200,27 @@ void replay(std::istream& input, std::ostream& output) {
     }
 }
 
+#include "routes.inc"
+
 }  // namespace
 
 int main(int argc, char* argv[]) {
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
-        std::cout << "Usage: order-book-replay <events.csv>\n";
+        std::cout << "Usage: order-book-replay <events.csv> | --routes <route-events.csv>\n";
         return 0;
     }
-    if (argc != 2) {
-        std::cerr << "Usage: order-book-replay <events.csv>\n";
+    const bool route_mode = argc == 3 && std::string_view(argv[1]) == "--routes";
+    if (argc != 2 && !route_mode) {
+        std::cerr << "Usage: order-book-replay <events.csv> | --routes <route-events.csv>\n";
         return 2;
     }
     try {
-        std::ifstream input(argv[1], std::ios::binary);
+        std::ifstream input(route_mode ? argv[2] : argv[1], std::ios::binary);
         if (!input) {
             throw std::runtime_error("cannot open input file");
         }
-        replay(input, std::cout);
+        if (route_mode) replay_routes(input, std::cout);
+        else replay(input, std::cout);
         std::cout.flush();
         if (!std::cout) {
             throw std::runtime_error("output write failed");
