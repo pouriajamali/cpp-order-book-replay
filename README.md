@@ -1,5 +1,7 @@
 # C++20 Order Book Replay
 
+[Two-book route recovery · v0.2.0](https://github.com/pouriajamali/cpp-order-book-replay/releases/tag/v0.2.0) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 <!-- portfolio-case-T3 -->
 ## Two-book route recovery
 
