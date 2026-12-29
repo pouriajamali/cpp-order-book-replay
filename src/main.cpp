@@ -17,6 +17,7 @@ namespace {
 
 using Sequence = std::uint64_t;
 enum class Side { bid, ask };
+enum class SnapshotProfile { single_book, route };
 
 struct Level {
     Side side;
@@ -30,12 +31,17 @@ struct Quote {
     int bid_quantity;
     int ask_ticks;
     int ask_quantity;
+
+    bool crossed() const { return bid_ticks > ask_ticks; }
 };
 
 class Replay {
+    enum class State { waiting, synchronized, crossed_snapshot };
+
 public:
-    std::string_view snapshot(Sequence sequence, const std::vector<Level>& levels) {
-        if (sequence < snapshot_floor_ || (synchronized_ && sequence <= last_sequence_)) {
+    std::string_view snapshot(Sequence sequence, const std::vector<Level>& levels,
+                              SnapshotProfile profile = SnapshotProfile::single_book) {
+        if (sequence < snapshot_floor_ || (synchronized() && sequence <= last_sequence_)) {
             return "stale-snapshot";
         }
 
@@ -48,13 +54,28 @@ public:
         }
         replacement.last_sequence_ = sequence;
         replacement.snapshot_floor_ = sequence;
-        replacement.synchronized_ = true;
+        replacement.state_ = State::synchronized;
+        if (profile == SnapshotProfile::route) {
+            const auto quote = replacement.quote();
+            if (!quote) {
+                return "incomplete-snapshot";
+            }
+            if (quote->crossed()) {
+                // Do not keep quoting a book superseded by a newer crossed snapshot.
+                // Preserve an existing sequence stop and advance its recovery floor.
+                snapshot_floor_ = sequence;
+                if (synchronized()) {
+                    state_ = State::crossed_snapshot;
+                }
+                return "crossed-snapshot";
+            }
+        }
         *this = std::move(replacement);
         return "snapshot";
     }
 
     std::string_view update(Sequence sequence, Level level) {
-        if (!synchronized_) {
+        if (!synchronized()) {
             if (sequence > snapshot_floor_) {
                 snapshot_floor_ = sequence;
             }
@@ -87,10 +108,11 @@ public:
         return "update";
     }
 
-    bool synchronized() const { return synchronized_; }
+    bool synchronized() const { return state_ == State::synchronized; }
+    bool stopped_by_crossed_snapshot() const { return state_ == State::crossed_snapshot; }
 
     std::optional<Quote> quote() const {
-        if (!synchronized_ || bids_.empty() || asks_.empty()) {
+        if (!synchronized() || bids_.empty() || asks_.empty()) {
             return std::nullopt;
         }
         const auto& [bid_ticks, bid_quantity] = *bids_.rbegin();
@@ -105,7 +127,7 @@ private:
 
     std::string_view lose_sync(Sequence sequence, std::string_view reason) {
         snapshot_floor_ = sequence;
-        synchronized_ = false;
+        state_ = State::waiting;
         return reason;
     }
 
@@ -114,7 +136,7 @@ private:
     std::optional<Level> last_update_;
     Sequence last_sequence_ = 0;
     Sequence snapshot_floor_ = 0;
-    bool synchronized_ = false;
+    State state_ = State::waiting;
 };
 
 std::vector<std::string_view> split(std::string_view text, char delimiter) {
@@ -205,13 +227,16 @@ void replay(std::istream& input, std::ostream& output) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
+    constexpr auto usage = "Usage: order-book-replay <events.csv> | "
+                           "--routes <route-events.csv> | --route-quotes <route-events.csv>\n";
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
-        std::cout << "Usage: order-book-replay <events.csv> | --routes <route-events.csv>\n";
+        std::cout << usage;
         return 0;
     }
-    const bool route_mode = argc == 3 && std::string_view(argv[1]) == "--routes";
+    const bool route_quotes = argc == 3 && std::string_view(argv[1]) == "--route-quotes";
+    const bool route_mode = route_quotes || (argc == 3 && std::string_view(argv[1]) == "--routes");
     if (argc != 2 && !route_mode) {
-        std::cerr << "Usage: order-book-replay <events.csv> | --routes <route-events.csv>\n";
+        std::cerr << usage;
         return 2;
     }
     try {
@@ -219,7 +244,7 @@ int main(int argc, char* argv[]) {
         if (!input) {
             throw std::runtime_error("cannot open input file");
         }
-        if (route_mode) replay_routes(input, std::cout);
+        if (route_mode) replay_routes(input, std::cout, route_quotes);
         else replay(input, std::cout);
         std::cout.flush();
         if (!std::cout) {

@@ -1,0 +1,4 @@
+time,feed,eventResult,A,B,spread,globalStop,A_bid_ticks,A_bid_quantity,A_ask_ticks,A_ask_quantity,B_bid_ticks,B_bid_quantity,B_ask_ticks,B_ask_quantity
+1,A,snapshot,ACTIVE,STOP:B-unsynchronized,STOP:B-unsynchronized,STOP,100,2,102,3,,,,
+1,B,snapshot,ACTIVE,ACTIVE,ACTIVE,ACTIVE,100,2,102,3,200,2,202,3
+2,A,update,STOP:A-crossed,ACTIVE,STOP:A-crossed,STOP,,,,,200,2,202,3

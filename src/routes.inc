@@ -8,25 +8,10 @@ struct Feed {
                              const std::vector<std::string_view>& fields) {
         if (event == "snapshot") {
             std::vector<Level> levels;
-            bool bid = false;
-            bool ask = false;
             for (std::size_t index = 4; index < fields.size(); ++index) {
-                const auto level = parse_level(fields[index]);
-                bid |= level.side == Side::bid;
-                ask |= level.side == Side::ask;
-                levels.push_back(level);
+                levels.push_back(parse_level(fields[index]));
             }
-            if (!bid || !ask) return "incomplete-snapshot";
-            int best_bid = 0;
-            int best_ask = 0;
-            for (const auto& level : levels) {
-                if (level.price_ticks <= 0 || level.quantity <= 0) return "invalid-snapshot";
-                if (level.side == Side::bid && level.price_ticks > best_bid) best_bid = level.price_ticks;
-                if (level.side == Side::ask && (best_ask == 0 || level.price_ticks < best_ask))
-                    best_ask = level.price_ticks;
-            }
-            if (best_bid >= best_ask) return "crossed-snapshot";
-            const auto result = book.snapshot(sequence, levels);
+            const auto result = book.snapshot(sequence, levels, SnapshotProfile::route);
             if (result == "snapshot") last_progress = time;
             return result;
         }
@@ -39,10 +24,11 @@ struct Feed {
     }
 
     std::string blocker(Sequence now, std::string_view name) const {
+        if (book.stopped_by_crossed_snapshot()) return std::string(name) + "-crossed";
         if (!book.synchronized()) return std::string(name) + "-unsynchronized";
         const auto quote = book.quote();
         if (!quote) return std::string(name) + "-incomplete";
-        if (quote->bid_ticks >= quote->ask_ticks) return std::string(name) + "-crossed";
+        if (quote->crossed()) return std::string(name) + "-crossed";
         if (now - last_progress > 2) return std::string(name) + "-stale";
         return {};
     }
@@ -52,14 +38,28 @@ std::string route(const std::string& blocker) {
     return blocker.empty() ? "ACTIVE" : "STOP:" + blocker;
 }
 
-void replay_routes(std::istream& input, std::ostream& output) {
+void write_route_quote(std::ostream& output, const std::optional<Quote>& quote) {
+    if (quote) {
+        output << ',' << quote->bid_ticks << ',' << quote->bid_quantity
+               << ',' << quote->ask_ticks << ',' << quote->ask_quantity;
+    } else {
+        output << ",,,,";
+    }
+}
+
+void replay_routes(std::istream& input, std::ostream& output, bool show_quotes) {
     Feed a;
     Feed b;
     std::optional<Sequence> shared_gap;
     std::optional<Sequence> shared_cursor;
     Sequence now = 0;
     std::size_t line_number = 0;
-    output << "time,feed,eventResult,A,B,spread,globalStop\n";
+    output << "time,feed,eventResult,A,B,spread,globalStop";
+    if (show_quotes) {
+        output << ",A_bid_ticks,A_bid_quantity,A_ask_ticks,A_ask_quantity"
+               << ",B_bid_ticks,B_bid_quantity,B_ask_ticks,B_ask_quantity";
+    }
+    output << '\n';
     std::string line;
     while (std::getline(input, line)) {
         ++line_number;
@@ -104,7 +104,12 @@ void replay_routes(std::istream& input, std::ostream& output) {
                 blocked_a.empty() ? blocked_b : blocked_a + "+" + blocked_b;
             output << now << ',' << feed << ',' << result << ',' << route(blocked_a) << ','
                    << route(blocked_b) << ',' << route(blocked_spread) << ','
-                   << (blocked_spread.empty() ? "ACTIVE" : "STOP") << '\n';
+                   << (blocked_spread.empty() ? "ACTIVE" : "STOP");
+            if (show_quotes) {
+                write_route_quote(output, blocked_a.empty() ? a.book.quote() : std::nullopt);
+                write_route_quote(output, blocked_b.empty() ? b.book.quote() : std::nullopt);
+            }
+            output << '\n';
         } catch (const std::runtime_error& error) {
             throw std::runtime_error("line " + std::to_string(line_number) + ": " + error.what());
         }

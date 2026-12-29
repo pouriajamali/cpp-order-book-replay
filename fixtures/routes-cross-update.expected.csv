@@ -1,0 +1,13 @@
+time,feed,eventResult,A,B,spread,globalStop,A_bid_ticks,A_bid_quantity,A_ask_ticks,A_ask_quantity,B_bid_ticks,B_bid_quantity,B_ask_ticks,B_ask_quantity
+1,A,snapshot,ACTIVE,STOP:B-unsynchronized,STOP:B-unsynchronized,STOP,100,2,102,3,,,,
+1,B,snapshot,ACTIVE,ACTIVE,ACTIVE,ACTIVE,100,2,102,3,200,2,202,3
+2,A,update,STOP:A-crossed,ACTIVE,STOP:A-crossed,STOP,,,,,200,2,202,3
+2,A,duplicate,STOP:A-crossed,ACTIVE,STOP:A-crossed,STOP,,,,,200,2,202,3
+3,A,stale-snapshot,STOP:A-crossed,ACTIVE,STOP:A-crossed,STOP,,,,,200,2,202,3
+4,A,update,ACTIVE,STOP:B-stale,STOP:B-stale,STOP,100,2,102,3,,,,
+4,B,update,ACTIVE,STOP:B-crossed,STOP:B-crossed,STOP,100,2,102,3,,,,
+4,B,update,ACTIVE,STOP:B-incomplete,STOP:B-incomplete,STOP,100,2,102,3,,,,
+5,B,update,ACTIVE,ACTIVE,ACTIVE,ACTIVE,100,2,102,3,199,8,199,1
+5,B,update,ACTIVE,ACTIVE,ACTIVE,ACTIVE,100,2,102,3,199,8,202,3
+7,A,duplicate,STOP:A-stale,ACTIVE,STOP:A-stale,STOP,,,,,199,8,202,3
+7,A,update,ACTIVE,ACTIVE,ACTIVE,ACTIVE,102,7,102,3,199,8,202,3
